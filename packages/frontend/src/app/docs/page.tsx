@@ -49,6 +49,15 @@ export default function DocsPage() {
           </ol>
         </Section>
 
+        <Section title="Install Verseline">
+          <p>
+            On iPhone and iPad, open Verseline in Safari, tap <strong>Share</strong>,
+            then choose <strong>Add to Home Screen</strong>. In Chrome or Edge, use the
+            install option in the address bar or browser menu.
+          </p>
+          <p>Opening and editing projects requires an internet connection.</p>
+        </Section>
+
         <Section title="Segments &amp; blocks">
           <p>
             A <strong>segment</strong> represents a time range in your video

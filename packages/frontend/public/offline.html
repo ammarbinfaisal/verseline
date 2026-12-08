@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+    <title>Offline · Verseline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f7f8fa;
+        --text: #1b1a1f;
+        --muted: #5c6068;
+        --accent: #c8782a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0e1116;
+          --text: #efe9dd;
+          --muted: #aaa4b1;
+          --accent: #e7a44f;
+        }
+      }
+      body {
+        box-sizing: border-box;
+        display: grid;
+        align-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 1.5rem;
+        background: var(--background);
+        color: var(--text);
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      main { width: min(100%, 28rem); margin: 0 auto; }
+      h1 { margin: 0; font: 600 clamp(2rem, 7vw, 3rem)/1.1 Georgia, serif; }
+      p { margin: 1rem 0 1.5rem; color: var(--muted); }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        border-radius: 0.5rem;
+        background: var(--accent);
+        color: #1b1410;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You’re offline</h1>
+      <p>Reconnect to open your projects and continue editing in Verseline.</p>
+      <a href="">Try again</a>
+    </main>
+  </body>
+</html>
