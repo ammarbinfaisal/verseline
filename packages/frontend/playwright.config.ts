@@ -29,7 +29,6 @@ export default defineConfig({
         FRONTEND_URL: `http://localhost:${FRONTEND_PORT}`,
         PORT: String(BACKEND_PORT),
         ALLOW_SIGNUP: "true",
-        GEO_BLOCK_ENABLED: "false",
       },
     },
     {
