@@ -61,9 +61,9 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-12">
+    <div className="max-w-6xl mx-auto px-4 py-6 sm:px-8 sm:py-12">
       {/* Header — asymmetric, h1 dominant */}
-      <header className="flex items-end justify-between gap-6 mb-10 pb-6 border-b border-[var(--border)]">
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-6 pb-4 border-b border-[var(--border)] sm:mb-10 sm:pb-6">
         <div>
           <p className="text-[var(--text-fs-1)] uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono mb-2">
             Workspace
@@ -79,6 +79,7 @@ export default function ProjectsPage() {
           <input ref={fileRef} type="file" accept=".verseline" className="hidden" onChange={handleImport} />
           <Button
             variant="ghost"
+            className="min-h-11 sm:min-h-0"
             onClick={() => fileRef.current?.click()}
             loading={importing}
             data-testid="import-project"
@@ -87,6 +88,7 @@ export default function ProjectsPage() {
           </Button>
           <Button
             variant="primary"
+            className="min-h-11 sm:min-h-0"
             onClick={handleNewProject}
             loading={creating}
             data-testid="new-project"

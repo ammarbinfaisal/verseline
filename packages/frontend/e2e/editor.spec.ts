@@ -48,7 +48,7 @@ test.describe("Editor", () => {
     await page.getByRole("button", { name: "+ New" }).click();
 
     // New segment shows time range like "00:00.000 – 00:03.000" (formatRange strips leading 00:)
-    await expect(page.getByText(/00:00\.000/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("segment-row-0")).toContainText("00:00.000 – 00:03.000");
   });
 
   test("switch tabs works", async ({ page }) => {

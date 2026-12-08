@@ -18,6 +18,7 @@ export function PlacementsTab() {
   const placements = project?.placements ?? [];
   const canvas = project?.canvas ?? { width: 1920, height: 1080, fps: 30 };
   const selected = placements.find((p) => p.id === selectedId) ?? null;
+  const editing = isNew || selected !== null;
 
   const handleNew = () => {
     setSelectedId(null);
@@ -43,7 +44,7 @@ export function PlacementsTab() {
 
   const handleCancel = () => {
     setIsNew(false);
-    if (!selected) setSelectedId(null);
+    setSelectedId(null);
   };
 
   const handlePick = (preset: Placement | unknown) => {
@@ -55,8 +56,8 @@ export function PlacementsTab() {
   };
 
   return (
-    <div className="flex h-full" data-testid="placements-tab">
-      <div className="w-56 shrink-0 border-r border-[var(--border)] flex flex-col">
+    <div className="flex h-full min-h-0 flex-col" data-testid="placements-tab">
+      <div className={`${editing ? "hidden lg:flex" : "flex flex-1 lg:flex-none"} min-h-0 flex-col border-b border-[var(--border)] lg:max-h-[42%]`}>
         <div className="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between">
           <span className="text-[var(--text-fs-1)] font-semibold text-[var(--text-muted)] uppercase tracking-[0.14em]">
             Placements
@@ -78,7 +79,7 @@ export function PlacementsTab() {
           onNew={handleNew}
         />
       </div>
-      <div className="flex-1 min-w-0">
+      <div className={`${editing ? "block" : "hidden lg:block"} flex-1 min-h-0 min-w-0`}>
         <PlacementEditor
           key={isNew ? "__new__" : (selectedId ?? "__none__")}
           placement={isNew ? null : selected}

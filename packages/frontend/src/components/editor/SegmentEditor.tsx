@@ -74,7 +74,7 @@ function SplitModal({ segment, onClose, onSplit }: SplitModalProps) {
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[var(--text-fs-2)] text-[var(--text-muted)] font-medium">Block to split</label>
+          <label className="text-fs-2 text-[var(--text-muted)] font-medium">Block to split</label>
           <select
             value={blockIndex}
             onChange={(e) => {
@@ -82,7 +82,7 @@ function SplitModal({ segment, onClose, onSplit }: SplitModalProps) {
               setBlockIndex(idx);
               setRawText(segment.blocks[idx]?.text ?? "");
             }}
-            className="bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] rounded-md px-3 py-1.5 text-[var(--text-fs-3)] focus:outline-none focus:border-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2"
+            className="bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] rounded-md px-3 py-1.5 text-fs-3 focus:outline-none focus:border-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2"
           >
             {segment.blocks.map((b, i) => (
               <option key={i} value={i}>
@@ -93,16 +93,16 @@ function SplitModal({ segment, onClose, onSplit }: SplitModalProps) {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[var(--text-fs-2)] text-[var(--text-muted)] font-medium">
+          <label className="text-fs-2 text-[var(--text-muted)] font-medium">
             Text parts (separate with blank lines)
           </label>
           <textarea
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             rows={8}
-            className="bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] rounded-md px-3 py-2 text-[var(--text-fs-3)] font-mono resize-y focus:outline-none focus:border-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2"
+            className="bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] rounded-md px-3 py-2 text-fs-3 font-mono resize-y focus:outline-none focus:border-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2"
           />
-          <p className="text-[var(--text-fs-1)] text-[var(--text-muted)] mt-1">
+          <p className="text-fs-1 text-[var(--text-muted)] mt-1">
             {lines.length} part{lines.length !== 1 ? "s" : ""} detected
           </p>
         </div>
@@ -110,7 +110,7 @@ function SplitModal({ segment, onClose, onSplit }: SplitModalProps) {
         {error && (
           <p
             role="alert"
-            className="text-[var(--text-fs-2)] px-3 py-2 rounded-md"
+            className="text-fs-2 px-3 py-2 rounded-md"
             style={{ background: "var(--error-bg)", color: "var(--error)" }}
           >
             {error}
@@ -133,6 +133,7 @@ export default function SegmentEditor({
   void _canvas; // reserved for future use
 
   const { updateSegment, deleteSegment, createSegment, splitSegment } = useTimelineStore();
+  const updating = useTimelineStore((state) => state.pendingEdits > 0);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,52 +144,33 @@ export default function SegmentEditor({
 
   const updateField = useCallback(async (field: "start" | "end" | "notes", value: string) => {
     if (!segment.id) return;
-    setSaving(true);
     setError(null);
     try {
       await updateSegment(segment.id, { [field]: value });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSaving(false);
     }
   }, [segment, updateSegment]);
 
   const updateBlock = useCallback(async (blockIndex: number, updates: Partial<Block>) => {
-    if (!segment.id) return;
-    setSaving(true);
+    const current = useTimelineStore.getState().segments.find((item) => item.id === segment.id);
+    if (!current?.id) return;
+    const blocks = [...current.blocks];
+    blocks[blockIndex] = { ...blocks[blockIndex], ...updates };
     setError(null);
     try {
-      await updateSegment(segment.id, {
-        blockIndex,
-        blockText: updates.text,
-        blockStyle: updates.style,
-        blockPlacement: updates.placement,
-      });
+      await updateSegment(current.id, { blocks });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSaving(false);
     }
-  }, [segment, updateSegment]);
+  }, [segment.id, updateSegment]);
 
   async function handleAddBlock() {
-    if (!segment.id) return;
-    const newBlockIndex = segment.blocks.length;
-    setSaving(true);
-    setError(null);
-    try {
-      await updateSegment(segment.id, {
-        blockIndex: newBlockIndex,
-        blockText: "",
-        blockStyle: styles[0]?.id,
-        blockPlacement: placements[0]?.id,
-      });
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSaving(false);
-    }
+    await updateBlock(segment.blocks.length, {
+      text: "",
+      style: styles[0]?.id,
+      placement: placements[0]?.id,
+    });
   }
 
   async function handleDelete() {
@@ -246,7 +228,21 @@ export default function SegmentEditor({
 
   return (
     <div className="flex flex-col h-full" data-testid="segment-editor">
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5 min-w-0">
+      <div className="flex-1 overflow-y-auto overscroll-y-contain p-4 flex flex-col gap-5 min-w-0">
+        <div className="flex flex-col gap-3">
+          {segment.blocks.map((block, i) => (
+            <BlockEditor
+              key={block.id ?? i}
+              block={block}
+              index={i}
+              styles={styles}
+              placements={placements}
+              fonts={fonts}
+              onChange={(updates) => updateBlock(i, updates)}
+            />
+          ))}
+        </div>
+
         {/* Timing */}
         <div className="flex flex-wrap gap-3 items-end">
           <TimestampInput
@@ -263,9 +259,10 @@ export default function SegmentEditor({
 
         {/* Notes */}
         <div className="flex flex-col gap-1">
-          <label className="text-[var(--text-fs-2)] text-[var(--text-muted)] font-medium">Notes</label>
+          <label htmlFor="segment-notes" className="text-fs-2 text-[var(--text-muted)] font-medium">Notes</label>
           <Input
             type="text"
+            id="segment-notes"
             value={segment.notes ?? ""}
             onChange={(e) => updateField("notes", e.target.value)}
             placeholder="Optional notes"
@@ -274,32 +271,13 @@ export default function SegmentEditor({
           />
         </div>
 
-        {/* Blocks */}
-        <div className="flex flex-col gap-3">
-          <span className="text-[var(--text-fs-1)] font-semibold text-[var(--text-muted)] uppercase tracking-[0.14em]">
-            Blocks
-          </span>
-
-          {segment.blocks.map((block, i) => (
-            <BlockEditor
-              key={block.id ?? i}
-              block={block}
-              index={i}
-              styles={styles}
-              placements={placements}
-              fonts={fonts}
-              onChange={(updates) => updateBlock(i, updates)}
-            />
-          ))}
-        </div>
-
         {previewUrl && (
           <div className="mt-2">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[var(--text-fs-2)] text-[var(--text-muted)]">Preview</span>
+              <span className="text-fs-2 text-[var(--text-muted)]">Preview</span>
               <button
                 onClick={() => setPreviewUrl(null)}
-                className="text-[var(--text-fs-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                className="text-fs-2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
               >
                 Close
               </button>
@@ -311,7 +289,7 @@ export default function SegmentEditor({
         {error && (
           <p
             role="alert"
-            className="text-[var(--text-fs-2)] px-3 py-2 rounded-md"
+            className="text-fs-2 px-3 py-2 rounded-md"
             style={{ background: "var(--error-bg)", color: "var(--error)" }}
           >
             {error}
@@ -320,17 +298,17 @@ export default function SegmentEditor({
       </div>
 
       {/* Sticky footer action bar */}
-      <div className="border-t border-[var(--border)] px-3 py-2 flex items-center gap-2 bg-[var(--surface-1)] shrink-0">
-        <Button size="sm" variant="ghost" onClick={handleAddBlock} disabled={saving} data-testid="add-block">
+      <div className="border-t border-[var(--border)] px-3 py-2 flex items-center gap-2 bg-[var(--surface-1)] shrink-0 overflow-x-auto overscroll-x-contain [&>button]:shrink-0 lg:flex-wrap">
+        <Button size="sm" variant="ghost" onClick={handleAddBlock} disabled={saving || updating} data-testid="add-block">
           + Block
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setShowSplit(true)} disabled={saving} data-testid="open-split">
+        <Button size="sm" variant="ghost" onClick={() => setShowSplit(true)} disabled={saving || updating} data-testid="open-split">
           Split
         </Button>
-        <Button size="sm" variant="ghost" onClick={handleDuplicate} disabled={saving} title="Cmd/Ctrl+D" data-testid="duplicate-segment">
+        <Button size="sm" variant="ghost" onClick={handleDuplicate} disabled={saving || updating} title="Cmd/Ctrl+D" data-testid="duplicate-segment">
           Duplicate
         </Button>
-        <Button size="sm" variant="secondary" onClick={handlePreview} disabled={saving || previewLoading} loading={previewLoading} data-testid="preview-segment">
+        <Button size="sm" variant="secondary" onClick={handlePreview} disabled={saving || updating || previewLoading} loading={previewLoading} data-testid="preview-segment">
           {previewLoading ? "Rendering" : "Preview"}
         </Button>
 
@@ -338,7 +316,7 @@ export default function SegmentEditor({
 
         <div className="flex-1" />
 
-        <Button size="sm" variant="danger" onClick={() => setShowDelete(true)} disabled={saving} data-testid="open-delete">
+        <Button size="sm" variant="danger" onClick={() => setShowDelete(true)} disabled={saving || updating} data-testid="open-delete">
           Delete
         </Button>
       </div>
@@ -351,8 +329,8 @@ export default function SegmentEditor({
         />
       )}
 
-      <Modal
-        open={showDelete}
+      {showDelete && <Modal
+        open
         onClose={() => setShowDelete(false)}
         title="Delete segment?"
         size="sm"
@@ -363,10 +341,10 @@ export default function SegmentEditor({
           </>
         }
       >
-        <p className="text-[var(--text-fs-3)] text-[var(--text-muted)]">
+        <p className="text-fs-3 text-[var(--text-muted)]">
           This will remove the segment and its blocks. This action cannot be undone.
         </p>
-      </Modal>
+      </Modal>}
     </div>
   );
 }

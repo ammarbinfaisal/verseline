@@ -26,6 +26,7 @@ export default function TimestampInput({ value, onChange, label, className = "" 
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cancelled = useRef(false);
 
   // When not editing, the displayed value is always the external value.
   // When editing, we show the local draft. No effect needed — derive directly.
@@ -35,14 +36,17 @@ export default function TimestampInput({ value, onChange, label, className = "" 
     setEditing(true);
     setDraft(value);
     setError(false);
+    cancelled.current = false;
     setTimeout(() => inputRef.current?.select(), 0);
   }
 
   function handleBlur() {
     setEditing(false);
+    if (cancelled.current) return;
     if (isValidTimestamp(draft)) {
       setError(false);
-      onChange(normalize(draft));
+      const timestamp = normalize(draft);
+      if (timestamp !== value) onChange(timestamp);
     } else {
       setError(true);
       setDraft(value);
@@ -52,14 +56,13 @@ export default function TimestampInput({ value, onChange, label, className = "" 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") inputRef.current?.blur();
     if (e.key === "Escape") {
-      setDraft(value);
-      setEditing(false);
+      cancelled.current = true;
       inputRef.current?.blur();
     }
   }
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <label className={`flex items-center gap-2 ${className}`}>
       {label && (
         <span className="text-[var(--text-fs-2)] text-[var(--text-muted)] font-medium w-12 shrink-0">
           {label}
@@ -85,6 +88,6 @@ export default function TimestampInput({ value, onChange, label, className = "" 
             : "border-[var(--border)] focus:border-[var(--brand-primary)] focus-visible:ring-[var(--focus-ring)]",
         ].join(" ")}
       />
-    </div>
+    </label>
   );
 }

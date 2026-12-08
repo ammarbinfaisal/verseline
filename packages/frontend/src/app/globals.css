@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant compact-landscape {
+  @media (36rem <= width < 64rem) and (height <= 34rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 /* =============================================================================
    Verseline design tokens
    See /design.md for the full rationale (aesthetic direction, palette wheel
@@ -38,6 +44,23 @@
   /* ---------- Motion ---------- */
   --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-soft:  cubic-bezier(0.4, 0, 1, 1);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-primary: var(--accent-warm);
+  --color-primary-foreground: var(--text-on-warm);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-2);
+  --color-accent-foreground: var(--text);
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--focus-ring);
+  --color-destructive: var(--error);
 }
 
 /* =============================================================================
@@ -297,6 +320,16 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-faint);
+  }
+}
+
+@media (pointer: coarse) {
+  [data-editor-fields] :is(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+    min-height: 2.75rem;
+  }
+
+  [data-editor-fields] :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+    font-size: 1rem;
   }
 }
 

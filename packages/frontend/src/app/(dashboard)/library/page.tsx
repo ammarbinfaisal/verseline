@@ -52,8 +52,8 @@ export default function LibraryPage() {
   const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
   return (
-    <div className="max-w-6xl mx-auto px-8 py-12">
-      <header className="flex items-end justify-between gap-6 mb-10 pb-6 border-b border-[var(--border)]">
+    <div className="max-w-6xl mx-auto px-4 py-6 sm:px-8 sm:py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-6 pb-4 border-b border-[var(--border)] sm:mb-10 sm:pb-6">
         <div>
           <p className="text-[var(--text-fs-1)] uppercase tracking-[0.18em] text-[var(--text-muted)] font-mono mb-2">
             Workspace
@@ -67,6 +67,7 @@ export default function LibraryPage() {
         </div>
         <Button
           variant="ghost"
+          className="min-h-11 sm:min-h-0"
           onClick={() => setShowUploader((s) => !s)}
           data-testid="toggle-uploader"
         >
@@ -131,9 +132,9 @@ export default function LibraryPage() {
           {!loading && assets.length === 0 && (
             <EmptyState
               title="No assets yet"
-              body="Upload from your computer or pull from Pexels to get started."
+              body="Upload an asset from your device or browse Pexels."
               cta={
-                <div className="flex gap-3">
+                <div className="flex flex-wrap justify-center gap-3">
                   <Button variant="ghost" onClick={() => setShowUploader(true)}>
                     Upload an asset
                   </Button>

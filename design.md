@@ -6,7 +6,7 @@
 
 ## 0. Product summary (so design decisions stay grounded)
 
-**Verseline is a desktop video editor for putting timed text on top of an audio or video, where the *same* configuration (style, placement, font, source asset) gets reused across many segments and across many projects.**
+**Verseline is a responsive video editor for putting timed text on top of audio or video. The same configuration (style, placement, font, source asset) can be reused across segments and projects.**
 
 Primary workflows:
 
@@ -20,7 +20,6 @@ Core friction the design must remove:
 - **State legibility**: at any moment the user must see what's selected, what's playing, what's dirty, what the app expects next.
 
 Non-goals:
-- Mobile editing (desktop-first; mobile shows a hand-off screen).
 - General-purpose video editing (we don't compete with CapCut).
 - Effects/transitions (text fade is the only animation that matters).
 
@@ -349,11 +348,13 @@ Auth/marketing pages: vertical margin = 1.5× horizontal. Docs page: outer left/
 
 Single dirty-save indicator: in the **status bar only**. Toolbar shows project name and tab pills; never the save state. (Fixes finding C5 from the audit.)
 
+Below 64rem, the preview, playback controls, and horizontally scrollable timeline stack vertically. The bottom toolbar opens the segment list, caption editor, and project setup. These panels occupy the lower workspace while keeping the preview in view. The compact controls use shadcn/ui with Verseline's theme tokens.
+
 ### 6.3 Always-visible state cues
 
 - **Active segment**: 2px violet outline + 8% violet fill in the timeline + corresponding row in left list highlighted in the same violet.
 - **Currently playing**: the play button is filled-amber instead of teal-outline.
-- **Dirty**: status bar pill turns from neutral "Saved" to amber "● Unsaved — Ctrl+S".
+- **Dirty**: the status bar shows an amber “Save changes” button for project settings. Segment changes save as they are edited.
 - **Network in-flight**: cursor stays normal; an amber dot appears on the affected control + a low-key spinner. No global blocking spinner.
 - **Selection on canvas placement**: handles + dashed outline + live coordinates label (e.g., `x: 38.2% · y: 71.5%`).
 - **Focus**: visible 2px violet ring with 2px offset from the surface, on every interactive element. `:focus-visible` only — mouse clicks don't show the ring.

@@ -5,5 +5,5 @@ import EditorShell from "@/components/editor/EditorShell";
 
 export default function ProjectEditorPage() {
   const { id } = useParams<{ id: string }>();
-  return <EditorShell projectId={id} />;
+  return <EditorShell key={id} projectId={id} />;
 }

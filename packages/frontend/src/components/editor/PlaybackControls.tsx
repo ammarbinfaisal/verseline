@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { Pause, Play } from "lucide-react";
 import { millisToTs } from "@verseline/shared";
-import { IconButton } from "@/components/ui";
+import { Button } from "@/components/shadcn/button";
+import { Slider } from "@/components/shadcn/slider";
 
 interface PlaybackControlsProps {
   playing: boolean;
@@ -30,77 +31,49 @@ export default function PlaybackControls({
   onSeek,
   onRateChange,
 }: PlaybackControlsProps) {
-  const scrubRef = useRef<HTMLDivElement>(null);
-
-  const handleScrubClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!scrubRef.current || durationMs <= 0) return;
-      const rect = scrubRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const pct = Math.max(0, Math.min(1, x / rect.width));
-      onSeek(Math.round(pct * durationMs));
-    },
-    [durationMs, onSeek],
-  );
-
-  const filledPct = durationMs > 0 ? (currentTimeMs / durationMs) * 100 : 0;
+  const time = formatShort(currentTimeMs);
+  const duration = formatShort(durationMs);
 
   return (
     <div
-      className="flex items-center gap-3 px-3 py-2 bg-[var(--surface-1)] border-t border-[var(--border)]"
+      className="flex items-center gap-2 px-2 bg-[var(--surface-1)] border-t border-[var(--border)] lg:gap-3 lg:px-3"
       data-testid="playback-controls"
     >
-      <IconButton
-        size="md"
-        variant={playing ? "primary" : "default"}
-        label={playing ? "Pause" : "Play"}
+      <Button
+        size="icon"
+        variant={playing ? "default" : "ghost"}
+        aria-label={playing ? "Pause" : "Play"}
         onClick={onPlayPause}
+        disabled={durationMs <= 0}
         data-testid="play-pause"
       >
-        {playing ? (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <rect x="3" y="2" width="4" height="12" rx="1" />
-            <rect x="9" y="2" width="4" height="12" rx="1" />
-          </svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M3 2l11 6-11 6V2z" />
-          </svg>
-        )}
-      </IconButton>
+        {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+      </Button>
 
       <span
-        className="text-[var(--text-fs-2)] font-mono text-[var(--text-muted)] tabular-nums shrink-0"
+        className="text-fs-2 font-mono text-[var(--text-muted)] tabular-nums shrink-0"
         data-testid="time-display"
+        title={`${time} / ${duration}`}
       >
-        {formatShort(currentTimeMs)} / {formatShort(durationMs)}
+        <span className="lg:hidden">{time.split(".")[0]} / {duration.split(".")[0]}</span>
+        <span className="hidden lg:inline">{time} / {duration}</span>
       </span>
 
-      <div
-        ref={scrubRef}
-        onClick={handleScrubClick}
-        role="slider"
+      <Slider
+        className="h-11 min-w-0 flex-1"
+        max={Math.max(1, durationMs)}
+        value={[Math.min(currentTimeMs, durationMs)]}
+        onValueChange={([value]) => onSeek(value)}
         aria-label="Playback position"
-        aria-valuemin={0}
-        aria-valuemax={durationMs}
-        aria-valuenow={currentTimeMs}
-        tabIndex={0}
-        className="flex-1 h-2 bg-[var(--surface-2)] rounded-full cursor-pointer relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-      >
-        <div
-          style={{
-            width: `${filledPct}%`,
-            background: "var(--brand-primary)",
-          }}
-          className="absolute left-0 top-0 bottom-0 rounded-full pointer-events-none"
-        />
-      </div>
+        aria-valuetext={time}
+        disabled={durationMs <= 0}
+      />
 
       <select
         value={playbackRate}
         onChange={(e) => onRateChange(parseFloat(e.target.value))}
         aria-label="Playback rate"
-        className="text-[var(--text-fs-2)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer shrink-0 px-1 rounded-sm font-mono"
+        className="min-h-11 min-w-11 text-fs-2 bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer shrink-0 px-1 rounded-sm font-mono"
       >
         {RATE_OPTIONS.map((r) => (
           <option key={r} value={r}>

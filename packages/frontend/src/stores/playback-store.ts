@@ -10,7 +10,7 @@ interface PlaybackState {
 interface PlaybackActions {
   play: (audioEl: HTMLAudioElement | null, videoEl?: HTMLVideoElement | null) => void;
   pause: () => void;
-  seek: (ms: number) => void;
+  seek: (ms: number, audioEl?: HTMLAudioElement | null, videoEl?: HTMLVideoElement | null) => void;
   setRate: (rate: number) => void;
   setDuration: (ms: number) => void;
   reset: () => void;
@@ -109,12 +109,12 @@ export const usePlaybackStore = create<PlaybackState & PlaybackActions>((set, ge
     stopLoop();
   },
 
-  seek(ms) {
+  seek(ms, audioEl = _audioEl, videoEl = _videoEl) {
     const { durationMs } = get();
     const clamped = Math.min(Math.max(ms, 0), durationMs);
     set({ currentTimeMs: clamped });
-    if (_audioEl) _audioEl.currentTime = clamped / 1000;
-    if (_videoEl) _videoEl.currentTime = clamped / 1000;
+    if (audioEl) audioEl.currentTime = clamped / 1000;
+    if (videoEl) videoEl.currentTime = clamped / 1000;
   },
 
   setRate(rate) {
@@ -124,7 +124,10 @@ export const usePlaybackStore = create<PlaybackState & PlaybackActions>((set, ge
   },
 
   setDuration(ms) {
+    const { currentTimeMs, seek, pause } = get();
     set({ durationMs: ms });
+    if (ms === 0) pause();
+    if (currentTimeMs > ms) seek(ms);
   },
 
   reset() {

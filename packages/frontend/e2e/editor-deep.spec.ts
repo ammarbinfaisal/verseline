@@ -90,7 +90,7 @@ test.describe("Tab stability", () => {
     const tabs = ["Styles", "Placements", "Fonts", "Settings"];
     for (let i = 0; i < 12; i++) {
       const tab = tabs[i % tabs.length];
-      await page.getByRole("button", { name: tab }).click();
+      await page.getByRole("tab", { name: tab }).click();
       await page.waitForTimeout(100);
     }
     // Page should still be alive

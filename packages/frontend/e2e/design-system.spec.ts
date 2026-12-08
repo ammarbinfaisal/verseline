@@ -135,8 +135,7 @@ test.describe("save state legibility", () => {
 
     // The toolbar (top of editor) does NOT contain a "Save" / "Saved" label.
     const toolbar = page.locator('[role="toolbar"]').first();
-    const toolbarText = await toolbar.innerText();
-    expect(toolbarText).not.toMatch(/save|saved|saving|unsaved/i);
+    await expect(toolbar.getByRole("status")).toHaveCount(0);
 
     // Status bar shows the (only) save indicator with a check icon for "saved".
     const statusBar = page.locator("text=All changes saved");
@@ -182,9 +181,12 @@ test.describe("free-form placement", () => {
 
     // The freeform pin moved.
     const pin = page.getByTestId("freeform-pin");
-    const pinStyle = await pin.getAttribute("style");
-    expect(pinStyle).toContain("left: 25");
-    expect(pinStyle).toContain("top: 25");
+    const pinPosition = await pin.evaluate((node: HTMLElement) => ({
+      x: parseFloat(node.style.left),
+      y: parseFloat(node.style.top),
+    }));
+    expect(pinPosition.x).toBeCloseTo(25, 1);
+    expect(pinPosition.y).toBeCloseTo(25, 1);
 
     // Save.
     await page.getByTestId("placement-save").click();

@@ -12,7 +12,7 @@ interface StyleListProps {
 
 export function StyleList({ styles, selectedId, onSelect, onNew }: StyleListProps) {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-initial">
       <div className="flex-1 overflow-y-auto" role="listbox" aria-label="Styles">
         {styles.length === 0 ? (
           <p className="px-4 py-6 text-[var(--text-fs-1)] text-[var(--text-faint)] text-center">
@@ -65,7 +65,7 @@ export function StyleList({ styles, selectedId, onSelect, onNew }: StyleListProp
         )}
       </div>
 
-      <div className="p-2 border-t border-[var(--border)]">
+      <div className="shrink-0 p-2 border-t border-[var(--border)]">
         <Button size="sm" variant="ghost" fullWidth onClick={onNew} data-testid="new-style">
           + New Style
         </Button>

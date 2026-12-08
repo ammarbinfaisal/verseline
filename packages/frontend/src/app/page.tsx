@@ -5,7 +5,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Asymmetric hero — copy left, demo right (placeholder for now) */}
-      <div className="grid lg:grid-cols-[1.1fr_1fr] gap-16 max-w-6xl mx-auto px-8 py-24">
+      <div className="grid lg:grid-cols-[1.1fr_1fr] gap-16 max-w-6xl mx-auto px-4 py-12 sm:px-8 sm:py-24">
         <section className="flex flex-col justify-center">
           <p
             className="text-[var(--text-fs-2)] uppercase tracking-[0.18em] text-[var(--brand-primary)] font-mono mb-4"
@@ -14,17 +14,17 @@ export default function HomePage() {
             Verseline
           </p>
           <h1
-            className="font-display text-[var(--text-fs-8)] leading-[1.05] mb-6"
+            className="font-display text-[clamp(2.375rem,7vw,3.25rem)] leading-[1.05] mb-6"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Timed text, on top of anything.
           </h1>
           <p className="text-[var(--text-fs-4)] text-[var(--text-muted)] max-w-xl mb-8 leading-relaxed">
-            A desktop editor for translation, transliteration, and verbatim
+            An editor for translation, transliteration, and verbatim
             captioning over audio or video. Reusable styles, free-form placement,
             shared library across every project.
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/signup">
               <Button variant="primary" size="lg">
                 Sign up

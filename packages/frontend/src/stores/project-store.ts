@@ -53,7 +53,9 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     try {
       const { id, ...data } = project;
       const record = await api.projects.update(id, data as Project);
-      set({ project: { ...record, id: record.id } as any, loading: false, dirty: false });
+      set((state) => state.project === project
+        ? { project: { ...record, id: record.id } as any, loading: false, dirty: false }
+        : { loading: false });
     } catch (err) {
       set({ loading: false });
       throw err;

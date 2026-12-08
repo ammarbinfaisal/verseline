@@ -27,11 +27,11 @@ export function StatusPill({ status, label, className, onClick, shortcut }: Stat
   return (
     <Tag
       onClick={onClick}
-      role="status"
-      aria-live={status === "saving" ? "polite" : undefined}
+      type={onClick ? "button" : undefined}
+      aria-label={onClick ? text : undefined}
       className={cn(
         "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm",
-        "text-[var(--text-fs-1)] font-medium",
+        "text-fs-1 font-medium",
         onClick &&
           "cursor-pointer hover:brightness-110 focus-visible:outline focus-visible:outline-2 " +
           "focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
@@ -44,7 +44,7 @@ export function StatusPill({ status, label, className, onClick, shortcut }: Stat
       ) : (
         m.icon && <span aria-hidden="true">{m.icon}</span>
       )}
-      <span>{text}</span>
+      <span role="status">{text}</span>
       {shortcut && (
         <span className="text-[var(--text-faint)] font-mono ml-1" aria-hidden="true">
           {shortcut}

@@ -18,6 +18,7 @@ export function StylesTab() {
   const styles = project?.styles ?? [];
   const fonts = project?.fonts ?? [];
   const selected = styles.find((s) => s.id === selectedId) ?? null;
+  const editing = isNew || selected !== null;
 
   const handleNew = () => {
     setSelectedId(null);
@@ -43,7 +44,7 @@ export function StylesTab() {
 
   const handleCancel = () => {
     setIsNew(false);
-    if (!selected) setSelectedId(null);
+    setSelectedId(null);
   };
 
   const handlePick = (preset: Style | unknown) => {
@@ -55,8 +56,8 @@ export function StylesTab() {
   };
 
   return (
-    <div className="flex h-full" data-testid="styles-tab">
-      <div className="w-56 shrink-0 border-r border-[var(--border)] flex flex-col">
+    <div className="flex h-full min-h-0 flex-col" data-testid="styles-tab">
+      <div className={`${editing ? "hidden lg:flex" : "flex flex-1 lg:flex-none"} min-h-0 flex-col border-b border-[var(--border)] lg:max-h-[42%]`}>
         <div className="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between">
           <span className="text-[var(--text-fs-1)] font-semibold text-[var(--text-muted)] uppercase tracking-[0.14em]">
             Styles
@@ -79,7 +80,7 @@ export function StylesTab() {
         />
       </div>
 
-      <div className="flex-1 min-w-0">
+      <div className={`${editing ? "block" : "hidden lg:block"} flex-1 min-h-0 min-w-0`}>
         <StyleEditor
           key={isNew ? "__new__" : (selectedId ?? "__none__")}
           style={isNew ? null : selected}

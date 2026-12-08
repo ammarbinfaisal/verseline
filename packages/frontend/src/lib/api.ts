@@ -232,7 +232,7 @@ const segments = {
     return dbSegmentToFrontend(res.segment);
   },
 
-  async update(projectId: string, segId: string, data: SegmentUpdates): Promise<Segment> {
+  async update(projectId: string, segId: string, data: SegmentUpdates & { blocks?: Segment["blocks"] }): Promise<Segment> {
     // Convert frontend start/end strings to backend startMs/endMs numbers
     const body: Record<string, unknown> = { ...data };
     if (typeof data.start === "string") {

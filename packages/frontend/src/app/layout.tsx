@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import { themeBootstrapScript } from "@/lib/theme";
 import "./globals.css";
@@ -28,7 +28,14 @@ export const metadata: Metadata = {
     template: "%s · Verseline",
   },
   description:
-    "Verseline is a desktop editor for putting timed translation, transliteration, or verbatim captions on top of audio and video. Reusable styles, free-form placement, shared library.",
+    "Verseline is a video editor for adding timed translations, transliterations, and captions on phone, tablet, or desktop. Reuse styles, placements, and media across projects.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({
