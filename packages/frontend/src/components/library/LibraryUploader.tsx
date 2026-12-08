@@ -3,7 +3,6 @@
 import { useState, useRef, useCallback } from "react";
 import { api } from "@/lib/api";
 import { useLibraryStore } from "@/stores/library-store";
-import { getToken } from "@/lib/auth";
 import { Button, Select, Spinner } from "@/components/ui";
 
 const ASSET_TYPES = ["background", "audio", "font", "image", "video"] as const;
@@ -38,12 +37,10 @@ export default function LibraryUploader({ defaultType, onUploaded }: LibraryUplo
         });
 
         setProgress("Uploading");
-        const token = getToken();
         const uploadRes = await fetch(uploadUrl, {
           method: "PUT",
           headers: {
             "Content-Type": file.type || "application/octet-stream",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: file,
         });
